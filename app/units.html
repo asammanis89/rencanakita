@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="RencanaKita — demo pemantauan program dan kegiatan daerah Kabupaten Contoh (proyek portofolio independen, data dan anggaran simulasi)." />
+    <meta name="robots" content="noindex" />
+    <title>Unit · RencanaKita</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="page" hidden>
+      <section class="band ornament"><div class="container-app">
+        <div><span class="kicker"><i class="bi bi-buildings" aria-hidden="true"></i>Administrasi</span><h1>Perangkat daerah</h1><p class="lead-sm">Unit penanggung jawab program dan kegiatan.</p></div>
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" id="add"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah unit</button></div>
+      </div></section>
+      <div class="container-app page-body"><div class="panel"><div class="table-responsive"><table class="table table-stack">
+        <thead><tr><th>Kode</th><th>Nama</th><th>Kegiatan</th><th>Akun</th><th class="text-end">Aksi</th></tr></thead>
+        <tbody id="rows"></tbody></table></div></div></div>
+    </div>
+    <div class="modal fade" id="unit-modal" tabindex="-1" aria-labelledby="unit-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="unit-form" novalidate>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="unit-title">Unit</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body"><div class="mb-3"><label class="form-label" for="u-code">Kode *</label><input class="form-control mono" id="u-code" name="code" maxlength="15" required /></div>
+          <div><label class="form-label" for="u-name">Nama *</label><input class="form-control" id="u-name" name="name" maxlength="150" required /></div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="unit-submit">Simpan</button></div>
+      </form></div>
+    </div>
+    <script type="module" src="/src/client/pages/units.ts"></script>
+  </body>
+</html>

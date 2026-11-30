@@ -1,72 +1,86 @@
-import type { RequestStatus } from '../../shared/constants';
+import { QUARTER_LABELS, type Quarter } from '../../shared/constants';
 import { api } from '../lib/api';
-import { $, html, raw, setHtml } from '../lib/dom';
-import { STAFF, mountApp } from '../lib/layout';
-import { ago, barChart, chartTable, codeText, errorBox, number, statCard, typePill, type RequestRow } from '../lib/ui';
+import { $, formatDate, html, raw, setHtml } from '../lib/dom';
+import { mountApp } from '../lib/layout';
+import { activityChip, barChart, chartTable, codeChip, errorBox, meter, number, pct, rupiahShort, simNote, stat, type Activity } from '../lib/ui';
 
-const { user } = await mountApp('dashboard', STAFF);
+const { user } = await mountApp('dashboard');
 const body = $('#dash-body')!;
 
 interface Dashboard {
-  counts: Record<RequestStatus, number> & { total: number; selesai_bulan_ini: number; rata_jam: number; within_24h: number; finished_window: number };
-  by_type: { code: string; label: string; total: number }[];
-  by_month: { label: string; masuk: number; selesai: number }[];
-  sign_queue: (RequestRow & { status_label: string })[];
-  check_queue: (RequestRow & { status_label: string })[];
+  year: number; today: string;
+  totals: { programs: number; activities: number; budget: number; realization: number; progress: number; belum_mulai: number; berjalan: number; selesai: number; terlambat: number; pending: number };
+  by_unit: { unit: string; budget: number; realization: number; progress: number }[];
+  by_program: { code: string; name: string; progress: number; budget: number }[];
+  quarters: { quarter: Quarter; progress: number; realization: number; reported: number }[];
+  late: Activity[];
+  pending: { id: number; quarter: Quarter; physical_pct: number; submitted_at: string; activity_id: number; code: string; name: string; unit_name: string }[];
 }
 
-const queueTable = (rows: RequestRow[], empty: string, actionLabel: string) =>
-  rows.length
-    ? html`<div class="table-responsive"><table class="table table-hover table-stack"><thead><tr><th>Kode</th><th>Pemohon</th><th>Jenis</th><th>Menunggu</th><th class="text-end">Aksi</th></tr></thead>
-      <tbody>${rows.map(
-        (r) => html`<tr><td data-label="Kode">${codeText(r.tracking_code)}</td><td data-label="Pemohon"><span class="cell-strong">${r.applicant_name}</span>${r.status === 'diajukan' ? html`<div class="small text-muted">belum dibuka</div>` : raw('')}</td>
-          <td data-label="Jenis">${typePill(r.letter_code, r.letter_name)}</td>
-          <td data-label="Menunggu" class="small">${ago(r.status === 'menunggu_ttd' ? r.updated_at : r.submitted_at)}</td>
-          <td class="text-end actions"><a class="btn btn-sm btn-primary" href="/app/request.html?id=${r.id}">${actionLabel}</a></td></tr>`,
-      )}</tbody></table></div>`
-    : html`<div class="empty-state"><i class="bi bi-check2-all" aria-hidden="true"></i><div class="fw-semibold text-body">${empty}</div></div>`;
+const short = (unit: string) => unit.replace('Badan Perencanaan Pembangunan Daerah', 'Bappeda').replace('Dinas ', '').replace(' dan Penataan Ruang', '').replace(' dan Ketahanan Pangan', '');
 
 async function load() {
   try {
     const d = await api<Dashboard>('/dashboard');
-    const c = d.counts;
-    const kades = user.role === 'kades';
-    $('#dash-sub')!.textContent = kades
-      ? `${number(c.menunggu_ttd)} surat menunggu tanda tangan Anda.`
-      : `${number(c.diajukan + c.diperiksa)} permohonan perlu diperiksa, ${number(c.menunggu_ttd)} menunggu tanda tangan kepala desa.`;
-    const pct = c.finished_window ? Math.round((c.within_24h / c.finished_window) * 100) : 0;
-    const signQueue = html`<div class="card h-100"><div class="card-header"><i class="bi bi-pen" aria-hidden="true"></i>Menunggu tanda tangan kepala desa
-        <span class="pill ms-auto">${number(c.menunggu_ttd)}</span></div>${queueTable(d.sign_queue, 'Tidak ada surat yang menunggu tanda tangan.', kades ? 'Tandatangani' : 'Lihat')}</div>`;
-    const checkQueue = html`<div class="card h-100"><div class="card-header"><i class="bi bi-search" aria-hidden="true"></i>Antrean pemeriksaan
-        <span class="pill ms-auto">${number(c.diajukan + c.diperiksa)}</span></div>${queueTable(d.check_queue, 'Semua permohonan sudah diperiksa.', kades ? 'Lihat' : 'Periksa')}</div>`;
+    const t = d.totals;
+    $('#dash-sub')!.textContent = user.role === 'opd'
+      ? `${user.unit_name}: ${t.activities} kegiatan tahun ${d.year}. ${t.pending} laporan menunggu verifikasi Bappeda.`
+      : `Tahun anggaran ${d.year} (simulasi) · ${t.pending} laporan menunggu verifikasi · ${t.terlambat} kegiatan terlambat.`;
+    const realPct = t.budget ? (t.realization / t.budget) * 100 : 0;
     setHtml(
       body,
       html`<div class="row g-3 mb-3">
-        ${statCard('inboxes', c.total, 'Semua permohonan', { href: '/app/requests.html', hint: 'sejak awal data demo' })}
-        ${statCard('search', c.diajukan + c.diperiksa, 'Perlu diperiksa', { href: '/app/requests.html?status=diajukan', variant: kades ? undefined : 'accent', hint: `${number(c.perlu_perbaikan)} menunggu perbaikan warga` })}
-        ${statCard('pen', c.menunggu_ttd, 'Menunggu tanda tangan', { href: '/app/requests.html?status=menunggu_ttd', variant: kades ? 'solid' : 'accent' })}
-        ${statCard('check2-circle', c.selesai_bulan_ini, 'Selesai bulan ini', { href: '/app/register.html' })}
-        ${statCard('stopwatch', `${number(c.rata_jam)} jam`, 'Rata-rata proses', { raw: true, hint: `${pct}% selesai ≤ 24 jam (6 bulan)` })}
+        ${stat('cash-stack', rupiahShort(t.realization), 'Realisasi (simulasi)', { hint: `${pct(realPct)} dari pagu ${rupiahShort(t.budget)}` })}
+        ${stat('graph-up-arrow', pct(t.progress), 'Progres fisik', { hint: 'tertimbang pagu, terverifikasi' })}
+        ${stat('list-check', number(t.activities), 'Kegiatan', { hint: `${t.berjalan} berjalan · ${t.selesai} selesai · ${t.belum_mulai} belum mulai` })}
+        ${stat('exclamation-triangle', number(t.terlambat), 'Terlambat', { hint: 'lewat tanggal selesai, progres < 100%', accent: t.terlambat > 0, href: '/app/programs.html?status=terlambat' })}
+        ${stat('inbox', number(t.pending), 'Menunggu verifikasi', { hint: user.role === 'opd' ? 'laporan unit Anda' : 'laporan triwulan', href: '/app/reports.html?status=diajukan' })}
       </div>
       <div class="row g-3 mb-3">
-        <div class="col-xl-7"><div class="card h-100"><div class="card-header"><i class="bi bi-bar-chart" aria-hidden="true"></i>Permohonan per bulan</div>
-          <div class="card-body"><div class="chart-box"><canvas id="chart-month" role="img" aria-label="Grafik permohonan masuk dan selesai per bulan, enam bulan terakhir"></canvas></div>
-          ${chartTable('Permohonan per bulan', d.by_month.map((m) => m.label), [{ label: 'Masuk', data: d.by_month.map((m) => m.masuk) }, { label: 'Selesai', data: d.by_month.map((m) => m.selesai) }])}</div></div></div>
-        <div class="col-xl-5"><div class="card h-100"><div class="card-header"><i class="bi bi-files" aria-hidden="true"></i>Per jenis surat</div><div class="card-body">
-          ${d.by_type.map((t) => {
-            const share = c.total ? Math.round((t.total / c.total) * 100) : 0;
-            return html`<div class="mb-3"><div class="d-flex justify-content-between gap-2 small mb-1"><span>${typePill(t.code)} <span class="fw-semibold ms-1">${t.label}</span></span><span class="fw-semibold">${number(t.total)} <span class="text-muted">(${share}%)</span></span></div>
-              <div class="meter" role="img" aria-label="${t.label}: ${share} persen"><span style="width:${share}%"></span></div></div>`;
-          })}
+        <div class="col-xl-7"><div class="panel h-100"><div class="panel-body">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2"><h2 class="h5 mb-0">Pagu vs realisasi per perangkat daerah</h2>${simNote()}</div>
+          <div class="chart-box"><canvas id="chart-unit" role="img" aria-label="Grafik pagu dan realisasi simulasi per perangkat daerah"></canvas></div>
+          ${chartTable('Pagu dan realisasi per perangkat daerah', d.by_unit.map((u) => u.unit), [{ label: 'Pagu', data: d.by_unit.map((u) => u.budget) }, { label: 'Realisasi', data: d.by_unit.map((u) => u.realization) }])}
+        </div></div></div>
+        <div class="col-xl-5"><div class="panel h-100"><div class="panel-body">
+          <h2 class="h5">Progres per program</h2>
+          ${d.by_program.map(
+            (p) => html`<div class="mb-3"><div class="d-flex justify-content-between gap-2 small mb-1"><span>${codeChip(p.code)} <span class="fw-bold ms-1">${p.name}</span></span><b>${pct(p.progress)}</b></div>${meter(p.progress, { label: p.name })}</div>`,
+          )}
         </div></div></div>
       </div>
-      <div class="row g-3">${kades ? html`<div class="col-xl-6">${signQueue}</div><div class="col-xl-6">${checkQueue}</div>` : html`<div class="col-xl-6">${checkQueue}</div><div class="col-xl-6">${signQueue}</div>`}</div>
-      ${raw('')}`,
+      <div class="panel mb-3"><div class="panel-body">
+        <h2 class="h5 mb-3">Progres kumulatif per triwulan</h2>
+        <div class="qstrip">${d.quarters.map(
+          (q) => html`<div class="qcard"><div class="label-caps">${q.quarter}</div><div class="fw-bold mb-2">${QUARTER_LABELS[q.quarter]}</div>
+            <div class="d-flex justify-content-between small"><span>Fisik</span><b>${pct(q.progress)}</b></div>${meter(q.progress, { label: q.quarter })}
+            <div class="small text-muted mt-2">${q.reported} laporan terverifikasi · realisasi ${rupiahShort(q.realization)}</div></div>`,
+        )}</div></div></div>
+      <div class="row g-3">
+        <div class="col-xl-6"><div class="panel h-100"><div class="panel-body">
+          <h2 class="h5"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Menunggu verifikasi Bappeda</h2>
+          ${d.pending.length
+            ? html`<div class="table-responsive"><table class="table table-hover table-stack"><thead><tr><th>Kegiatan</th><th>Triwulan</th><th>Fisik</th><th>Diajukan</th></tr></thead><tbody>
+              ${d.pending.map((p) => html`<tr><td data-label="Kegiatan"><a class="cell-strong" href="/app/kegiatan.html?id=${p.activity_id}&tw=${p.quarter}">${p.name}</a><div class="small text-muted">${p.code} · ${short(p.unit_name)}</div></td>
+                <td data-label="Triwulan">${p.quarter}</td><td data-label="Fisik">${pct(p.physical_pct)}</td><td data-label="Diajukan" class="small">${formatDate(p.submitted_at)}</td></tr>`)}
+              </tbody></table></div>`
+            : html`<div class="empty-state"><i class="bi bi-check2-all" aria-hidden="true"></i><div class="fw-bold text-body">Tidak ada laporan yang menunggu.</div></div>`}
+        </div></div></div>
+        <div class="col-xl-6"><div class="panel h-100"><div class="panel-body">
+          <h2 class="h5"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Kegiatan terlambat</h2>
+          ${d.late.length
+            ? html`<div class="table-responsive"><table class="table table-hover table-stack"><thead><tr><th>Kegiatan</th><th>Selesai</th><th>Progres</th><th>Status</th></tr></thead><tbody>
+              ${d.late.map((a) => html`<tr><td data-label="Kegiatan"><a class="cell-strong" href="/app/kegiatan.html?id=${a.id}">${a.name}</a><div class="small text-muted">${a.code} · ${a.location}</div></td>
+                <td data-label="Selesai" class="small">${formatDate(a.end_date)}</td><td data-label="Progres" style="min-width:120px">${pct(a.progress)}${meter(a.progress, { gold: true, label: a.name })}</td><td data-label="Status">${activityChip(a.status)}</td></tr>`)}
+              </tbody></table></div>`
+            : html`<div class="empty-state"><i class="bi bi-check2-circle" aria-hidden="true"></i><div class="fw-bold text-body">Tidak ada kegiatan terlambat.</div></div>`}
+        </div></div></div>
+      </div>${raw('')}`,
     );
-    await barChart($<HTMLCanvasElement>('#chart-month')!, d.by_month.map((m) => m.label), [
-      { label: 'Masuk', data: d.by_month.map((m) => m.masuk) },
-      { label: 'Selesai', data: d.by_month.map((m) => m.selesai) },
-    ]);
+    await barChart($<HTMLCanvasElement>('#chart-unit')!, d.by_unit.map((u) => short(u.unit)), [
+      { label: 'Pagu', data: d.by_unit.map((u) => u.budget) },
+      { label: 'Realisasi', data: d.by_unit.map((u) => u.realization) },
+    ], { money: true });
   } catch (error) {
     setHtml(body, errorBox('Dasbor gagal dimuat.', error));
     $('#retry')?.addEventListener('click', () => void load());

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="RencanaKita — demo pemantauan program dan kegiatan daerah Kabupaten Contoh (proyek portofolio independen, data dan anggaran simulasi)." />
+    <meta name="robots" content="noindex" />
+    <title>Rekap & Ekspor · RencanaKita</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="page" hidden>
+      <section class="band ornament"><div class="container-app">
+        <div><span class="kicker"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Laporan</span><h1>Rekap &amp; ekspor</h1><p class="lead-sm">Rekap pagu simulasi, realisasi, dan progres menurut program, perangkat daerah, atau kecamatan.</p></div>
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-light" id="print"><i class="bi bi-printer me-1" aria-hidden="true"></i>Cetak</button><button class="btn btn-primary" id="export"><i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Ekspor Excel</button></div>
+      </div></section>
+      <div class="container-app page-body">
+        <div class="panel mb-3"><div class="panel-body"><div class="pill-tabs" id="group-tabs" role="group" aria-label="Kelompokkan menurut"></div></div></div>
+        <div class="row g-3">
+          <div class="col-xl-7"><div class="panel"><div class="table-responsive"><table class="table table-stack">
+            <caption class="visually-hidden">Rekap</caption>
+            <thead><tr><th>Kelompok</th><th>Kegiatan</th><th>Pagu (simulasi)</th><th>Realisasi (simulasi)</th><th>Progres</th><th>Terlambat</th></tr></thead>
+            <tbody id="rows" data-auto-animate></tbody></table></div></div></div>
+          <div class="col-xl-5"><div class="panel"><div class="panel-body"><h2 class="h6">Pagu vs realisasi (simulasi)</h2><div class="chart-box" style="height:380px"><canvas id="chart" role="img" aria-label="Grafik pagu dan realisasi simulasi per kelompok"></canvas></div><div id="chart-table"></div></div></div></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/client/pages/recap.ts"></script>
+  </body>
+</html>

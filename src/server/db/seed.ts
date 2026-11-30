@@ -176,10 +176,12 @@ export async function seed(db: Db, now = new Date()) {
       const qStart = `${year}-${String(qi * 3 + 1).padStart(2, '0')}-01`;
       if (p.start > qEnd || p.start > today) continue; // not started yet
       if (p.end < qStart) continue; // finished before this quarter: nothing more to report
-      const planned = Math.min(1, Math.max(0, days(p.start, qEnd) / Math.max(1, days(p.start, p.end))));
+      // The current quarter is reported "as of today", not as of its last day.
+      const asOf = qi === currentQi && today < qEnd ? today : qEnd;
+      const planned = Math.min(1, Math.max(0, days(p.start, asOf) / Math.max(1, days(p.start, p.end))));
       const factor = late ? 0.55 + rng() * 0.1 : 0.9 + rng() * 0.15;
       pct = Math.max(pct, Math.min(100, Math.round(planned * factor * 1000) / 10));
-      if (!late && p.end <= qEnd && planned >= 1) pct = 100;
+      if (!late && p.end <= asOf && planned >= 1) pct = 100;
       real = Math.max(real, Math.min(p.budget, Math.round((p.budget * pct * (0.82 + rng() * 0.15)) / 100 / 1000) * 1000));
       const isCurrent = qi === currentQi;
       let status: ReportStatus = 'diverifikasi';

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="RencanaKita — demo pemantauan program dan kegiatan daerah Kabupaten Contoh (proyek portofolio independen, data dan anggaran simulasi)." />
+    <meta name="robots" content="noindex" />
+    <title>Program & Kegiatan · RencanaKita</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="page" hidden>
+      <section class="band ornament"><div class="container-app">
+        <div><span class="kicker"><i class="bi bi-diagram-3" aria-hidden="true"></i>Rencana kerja</span><h1>Program &amp; kegiatan</h1><p class="lead-sm">Semua program tahun berjalan beserta kegiatan, perangkat daerah, kecamatan, pagu simulasi, dan progres terverifikasi.</p></div>
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-light" id="add-program" hidden><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Program</button><button class="btn btn-primary" id="add-activity" hidden><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Kegiatan</button></div>
+      </div></section>
+      <div class="container-app page-body">
+        <div class="panel mb-3"><div class="panel-body">
+          <div class="pill-tabs mb-3" id="status-tabs" role="group" aria-label="Saring menurut status kegiatan"></div>
+          <form id="filters" class="row g-2 align-items-end" role="search" aria-label="Saring kegiatan">
+            <div class="col-md-5"><label class="form-label" for="f-q">Cari</label><input type="search" class="form-control" id="f-q" name="q" maxlength="100" placeholder="Nama, kode, atau kecamatan" /></div>
+            <div class="col-md-4"><label class="form-label" for="f-unit">Perangkat daerah</label><select class="form-select" id="f-unit" name="unit_id"></select></div>
+            <div class="col-md-3"><label class="form-label" for="f-program">Program</label><select class="form-select" id="f-program" name="program_id"></select></div>
+          </form>
+        </div></div>
+        <div id="program-list"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div>
+      </div>
+    </div>
+    <div class="modal fade" id="program-modal" tabindex="-1" aria-labelledby="program-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="program-form" novalidate>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="program-title">Program</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body">
+          <div class="row g-3"><div class="col-4"><label class="form-label" for="p-code">Kode *</label><input class="form-control mono" id="p-code" name="code" placeholder="P.09" maxlength="10" required /></div>
+          <div class="col-8"><label class="form-label" for="p-unit">Perangkat daerah *</label><select class="form-select" id="p-unit" name="unit_id" required></select></div></div>
+          <div class="my-3"><label class="form-label" for="p-name">Nama program *</label><input class="form-control" id="p-name" name="name" maxlength="150" required /></div>
+          <div><label class="form-label" for="p-desc">Uraian *</label><textarea class="form-control" id="p-desc" name="description" rows="3" maxlength="600" required></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="program-submit">Simpan</button></div>
+      </form></div>
+    </div>
+    <div class="modal fade" id="activity-modal" tabindex="-1" aria-labelledby="activity-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg"><form class="modal-content" id="activity-form" novalidate>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="activity-title">Kegiatan</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body"><div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="a-program">Program *</label><select class="form-select" id="a-program" name="program_id" required></select></div>
+          <div class="col-md-3"><label class="form-label" for="a-code">Kode *</label><input class="form-control mono" id="a-code" name="code" placeholder="P.01.05" maxlength="12" required /></div>
+          <div class="col-md-3"><label class="form-label" for="a-unit">Perangkat daerah *</label><select class="form-select" id="a-unit" name="unit_id" required></select></div>
+          <div class="col-12"><label class="form-label" for="a-name">Nama kegiatan *</label><input class="form-control" id="a-name" name="name" maxlength="160" required /></div>
+          <div class="col-md-4"><label class="form-label" for="a-location">Kecamatan *</label><select class="form-select" id="a-location" name="location" required></select></div>
+          <div class="col-6 col-md-4"><label class="form-label" for="a-start">Mulai *</label><input type="date" class="form-control" id="a-start" name="start_date" required /></div>
+          <div class="col-6 col-md-4"><label class="form-label" for="a-end">Selesai *</label><input type="date" class="form-control" id="a-end" name="end_date" required /></div>
+          <div class="col-md-6"><label class="form-label" for="a-budget">Pagu simulasi (Rp) *</label><input type="number" class="form-control" id="a-budget" name="budget" min="1000000" step="1000000" required aria-describedby="a-budget-help" /><div class="form-text" id="a-budget-help">Angka simulasi untuk demo, bukan APBD.</div></div>
+        </div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="activity-submit">Simpan</button></div>
+      </form></div>
+    </div>
+    <script type="module" src="/src/client/pages/programs.ts"></script>
+  </body>
+</html>

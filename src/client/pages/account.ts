@@ -10,7 +10,8 @@ setHtml(
   $('#account-info'),
   html`<div><dt>Nama</dt><dd>${user.name}</dd></div>
     <div><dt>Email</dt><dd>${user.email}</dd></div>
-    <div class="wide"><dt>Peran</dt><dd>${ROLE_LABELS[user.role]}</dd></div>`,
+    <div><dt>Peran</dt><dd>${ROLE_LABELS[user.role]}</dd></div>
+    <div><dt>Unit</dt><dd>${user.unit_name ?? '—'}</dd></div>`,
 );
 
 const form = $<HTMLFormElement>('#password-form')!;

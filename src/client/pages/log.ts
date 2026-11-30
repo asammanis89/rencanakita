@@ -2,17 +2,17 @@ import { api } from '../lib/api';
 import { $, emptyState, formatDateTime, html, loadingRows, options, pagination, setHtml, showError } from '../lib/dom';
 import { mountApp } from '../lib/layout';
 
-await mountApp('activity', ['admin']);
+await mountApp('log', ['admin']);
 
 const ACTION_LABELS: Record<string, string> = {
   login: 'Masuk', logout: 'Keluar', login_failed: 'Gagal masuk', created: 'Tambah', updated: 'Ubah', deleted: 'Hapus',
-  uploaded: 'Unggah berkas', downloaded: 'Unduh', exported: 'Ekspor', status_changed: 'Ubah status', approved: 'Ajukan ke kades',
-  rejected: 'Tolak', signed: 'Tanda tangan', returned: 'Kembalikan', password_changed: 'Ganti sandi', demo_reset: 'Pulihkan demo',
+  uploaded: 'Unggah bukti', downloaded: 'Unduh', exported: 'Ekspor', status_changed: 'Ubah status', submitted: 'Ajukan laporan',
+  verified: 'Verifikasi', returned: 'Kembalikan', password_changed: 'Ganti sandi', demo_reset: 'Pulihkan demo',
 };
 const ACTION_ICONS: Record<string, string> = {
   login: 'box-arrow-in-right', logout: 'box-arrow-right', login_failed: 'exclamation-triangle', created: 'plus-circle', updated: 'pencil', deleted: 'trash',
-  uploaded: 'upload', downloaded: 'download', exported: 'file-earmark-arrow-down', status_changed: 'arrow-repeat', approved: 'send-check',
-  rejected: 'x-circle', signed: 'pen', returned: 'arrow-return-left', password_changed: 'shield-lock', demo_reset: 'arrow-counterclockwise',
+  uploaded: 'upload', downloaded: 'download', exported: 'file-earmark-arrow-down', status_changed: 'arrow-repeat', submitted: 'send',
+  verified: 'patch-check', returned: 'arrow-return-left', password_changed: 'shield-lock', demo_reset: 'arrow-counterclockwise',
 };
 const label = (a: string) => ACTION_LABELS[a] ?? a.replace(/_/g, ' ');
 
@@ -55,7 +55,7 @@ async function load() {
         (a: any) => html`<tr>
           <td data-label="Waktu" class="small text-nowrap">${formatDateTime(a.created_at)}</td>
           <td data-label="Pengguna">${a.user_name ?? html`<span class="text-muted">Sistem / tamu</span>`}</td>
-          <td data-label="Aksi"><span class="pill"><i class="bi bi-${ACTION_ICONS[a.action] ?? 'dot'}" aria-hidden="true"></i>${label(a.action)}</span></td>
+          <td data-label="Aksi"><span class="chip"><i class="bi bi-${ACTION_ICONS[a.action] ?? 'dot'}" aria-hidden="true"></i>${label(a.action)}</span></td>
           <td data-label="Deskripsi">${a.description}${changes(a.properties)}</td>
           <td data-label="IP" class="mono small">${a.ip_address ?? '—'}</td></tr>`,
       )}`,

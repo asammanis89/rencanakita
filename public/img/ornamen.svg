@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- Original tone-on-tone ornament for RencanaKita: terraced-field contours, river waves and small grain marks. -->
+  <g fill="none" stroke="#2A7A73" stroke-width="1.4" stroke-linecap="round" opacity=".55">
+    <path d="M-10 40 C30 22 70 22 110 40 S190 58 250 40"/>
+    <path d="M-10 58 C30 40 70 40 110 58 S190 76 250 58"/>
+    <path d="M-10 76 C30 58 70 58 110 76 S190 94 250 76"/>
+    <path d="M-10 160 C40 176 80 176 120 160 S200 144 250 160"/>
+    <path d="M-10 178 C40 194 80 194 120 178 S200 162 250 178"/>
+  </g>
+  <g fill="none" stroke="#2A7A73" stroke-width="1.6" stroke-linecap="round" opacity=".7">
+    <path d="M40 110 q10 -8 20 0 t20 0 t20 0"/><path d="M140 118 q10 -8 20 0 t20 0 t20 0"/>
+    <path d="M10 222 q10 -8 20 0 t20 0"/><path d="M170 222 q10 -8 20 0 t20 0"/>
+  </g>
+  <g fill="#D9A441" opacity=".28">
+    <ellipse cx="200" cy="112" rx="3" ry="6" transform="rotate(25 200 112)"/><ellipse cx="208" cy="104" rx="3" ry="6" transform="rotate(25 208 104)"/>
+    <ellipse cx="30" cy="128" rx="3" ry="6" transform="rotate(-25 30 128)"/><ellipse cx="22" cy="120" rx="3" ry="6" transform="rotate(-25 22 120)"/>
+  </g>
+</svg>

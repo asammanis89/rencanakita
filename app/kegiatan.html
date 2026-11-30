@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="RencanaKita — demo pemantauan program dan kegiatan daerah Kabupaten Contoh (proyek portofolio independen, data dan anggaran simulasi)." />
+    <meta name="robots" content="noindex" />
+    <title>Detail Kegiatan · RencanaKita</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="page" hidden>
+      <section class="band ornament"><div class="container-app">
+        <div><nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/app/programs.html">Program &amp; kegiatan</a></li><li class="breadcrumb-item active" aria-current="page" id="crumb">Kegiatan</li></ol></nav><span class="kicker"><i class="bi bi-clipboard-data" aria-hidden="true"></i>Detail kegiatan</span><h1 id="act-title">Memuat…</h1><p class="lead-sm" id="act-sub"></p></div>
+        <div class="d-flex flex-wrap gap-2"><div class="d-flex flex-wrap gap-2" id="actions"></div></div>
+      </div></section>
+      <div class="container-app page-body"><div id="detail"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div></div>
+    </div>
+    <div class="modal fade" id="indicator-modal" tabindex="-1" aria-labelledby="indicator-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="indicator-form" novalidate>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="indicator-title">Indikator</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body"><div class="row g-3">
+          <div class="col-12"><label class="form-label" for="i-name">Nama indikator *</label><input class="form-control" id="i-name" name="name" maxlength="160" required /></div>
+          <div class="col-6"><label class="form-label" for="i-unit">Satuan *</label><input class="form-control" id="i-unit" name="unit_label" maxlength="20" required placeholder="km, orang, %" /></div>
+          <div class="col-6"><label class="form-label" for="i-polarity">Arah *</label><select class="form-select" id="i-polarity" name="polarity"><option value="naik">Makin besar makin baik</option><option value="turun">Makin kecil makin baik</option></select></div>
+          <div class="col-6"><label class="form-label" for="i-baseline">Baseline *</label><input type="number" step="any" class="form-control" id="i-baseline" name="baseline" required /></div>
+          <div class="col-6"><label class="form-label" for="i-target">Target *</label><input type="number" step="any" class="form-control" id="i-target" name="target" required /></div>
+        </div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="indicator-submit">Simpan</button></div>
+      </form></div>
+    </div>
+    <div class="modal fade" id="return-modal" tabindex="-1" aria-labelledby="return-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="return-form" novalidate>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="return-title">Kembalikan laporan</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body"><label class="form-label" for="note">Catatan untuk perangkat daerah *</label><textarea class="form-control" id="note" name="note" rows="4" maxlength="500" required aria-describedby="note-help"></textarea>
+          <div class="form-text" id="note-help">Jelaskan apa yang perlu diperbaiki, minimal 10 karakter.</div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="return-submit">Kembalikan</button></div>
+      </form></div>
+    </div>
+    <script type="module" src="/src/client/pages/kegiatan.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="RencanaKita — demo pemantauan program dan kegiatan daerah Kabupaten Contoh (proyek portofolio independen, data dan anggaran simulasi)." />
+    <meta name="robots" content="noindex" />
+    <title>Simulasi Anggaran · RencanaKita</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="page" hidden>
+      <section class="band ornament"><div class="container-app">
+        <div><span class="kicker"><i class="bi bi-sliders" aria-hidden="true"></i>Anggaran simulasi</span><h1>Simulasi anggaran</h1><p class="lead-sm">Geser persentase per program untuk melihat dampaknya. Simulasi tidak pernah mengubah pagu kegiatan.</p></div>
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" id="save-scenario" hidden><i class="bi bi-save me-1" aria-hidden="true"></i>Simpan skenario</button></div>
+      </div></section>
+      <div class="container-app page-body">
+        <div class="alert alert-note small"><i class="bi bi-calculator me-1" aria-hidden="true"></i>Semua angka rupiah di halaman ini adalah <b>anggaran simulasi</b> untuk demo, bukan APBD Kabupaten mana pun.</div>
+        <div class="row g-3">
+          <div class="col-xl-7"><div class="panel"><div class="panel-body">
+            <div class="d-flex flex-wrap gap-2 align-items-end mb-2"><div class="flex-grow-1"><label class="form-label" for="scenario">Skenario</label><select class="form-select" id="scenario"></select></div>
+              <button type="button" class="btn btn-light" id="reset-sliders"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Nol-kan</button>
+              <button type="button" class="btn btn-light" id="delete-scenario" hidden><i class="bi bi-trash me-1" aria-hidden="true"></i>Hapus</button></div>
+            <div id="sliders"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div></div></div></div>
+          <div class="col-xl-5"><div class="panel" style="position:sticky;top:6rem"><div class="panel-body" id="sim-summary"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="scenario-modal" tabindex="-1" aria-labelledby="scenario-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="scenario-form" novalidate>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="scenario-title">Simpan skenario</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body"><div class="mb-3"><label class="form-label" for="s-name">Nama skenario *</label><input class="form-control" id="s-name" name="name" maxlength="80" required /></div>
+          <div><label class="form-label" for="s-desc">Keterangan</label><textarea class="form-control" id="s-desc" name="description" rows="2" maxlength="300"></textarea></div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="scenario-submit">Simpan</button></div>
+      </form></div>
+    </div>
+    <script type="module" src="/src/client/pages/simulator.ts"></script>
+  </body>
+</html>

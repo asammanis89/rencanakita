@@ -3,6 +3,9 @@ import { ROLE_LABELS, ROLES, type Role } from '../../shared/constants';
 import { api } from '../lib/api';
 import { $, clearFormErrors, confirmDialog, emptyState, fillForm, formatDateTime, formData, html, loadingRows, options, pagination, raw, setHtml, showError, showFormErrors, toast, withLoading } from '../lib/dom';
 import { mountApp } from '../lib/layout';
+import { invalid } from '../lib/ui';
+
+interface Unit { id: number; code: string; name: string }
 
 const { user: me } = await mountApp('users', ['admin']);
 const rows = $('#rows')!;
@@ -13,17 +16,34 @@ const form = $<HTMLFormElement>('#user-form')!;
 const modalEl = $('#user-modal')!;
 const modal = new Modal(modalEl);
 const roleSelect = $<HTMLSelectElement>('#u-role')!;
+const unitSelect = $<HTMLSelectElement>('#u-unit')!;
 
 const roleItems = ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
 setHtml($('#f-role'), options(roleItems, '', 'Semua peran'));
-setHtml(roleSelect, options(roleItems, 'operator'));
+setHtml(roleSelect, options(roleItems, 'opd'));
+
+let units: Unit[] = [];
+try {
+  units = (await api<{ data: Unit[] }>('/units')).data;
+} catch (error) {
+  showError(error);
+}
+
+// Staff accounts must belong to a unit; for other roles the unit is optional.
+const syncUnit = () => {
+  const staff = roleSelect.value === 'opd';
+  $('#unit-required')!.hidden = !staff;
+  unitSelect.required = staff;
+  $('#unit-help')!.textContent = staff ? 'Wajib untuk staf perangkat daerah: menentukan kegiatan yang dapat dilaporkan.' : 'Tidak wajib untuk peran lain.';
+};
+roleSelect.addEventListener('change', syncUnit);
 
 let page = 1;
 let items: any[] = [];
 let editing: any = null;
 
 async function load() {
-  setHtml(rows, loadingRows(5, 4));
+  setHtml(rows, loadingRows(6, 4));
   setHtml(empty, html``);
   pager.replaceChildren();
   try {
@@ -35,8 +55,9 @@ async function load() {
       html`${items.map(
         (u) => html`<tr>
           <td data-label="Nama"><span class="cell-strong">${u.name}</span><div class="small text-muted">${u.email}</div></td>
-          <td data-label="Peran"><span class="pill">${ROLE_LABELS[u.role as Role] ?? u.role}</span></td>
-          <td data-label="Status">${Number(u.is_active) ? html`<span class="pill st-selesai"><i class="bi bi-check2" aria-hidden="true"></i>Aktif</span>` : html`<span class="pill"><i class="bi bi-slash-circle" aria-hidden="true"></i>Nonaktif</span>`}</td>
+          <td data-label="Peran"><span class="chip">${ROLE_LABELS[u.role as Role] ?? u.role}</span></td>
+          <td data-label="Unit">${u.unit_name ?? html`<span class="text-muted">—</span>`}</td>
+          <td data-label="Status">${Number(u.is_active) ? html`<span class="chip as-selesai"><i class="bi bi-check2" aria-hidden="true"></i>Aktif</span>` : html`<span class="chip"><i class="bi bi-slash-circle" aria-hidden="true"></i>Nonaktif</span>`}</td>
           <td data-label="Login terakhir" class="small">${formatDateTime(u.last_login_at)}</td>
           <td class="text-end actions text-nowrap">
             <button class="btn btn-sm btn-light btn-icon" data-edit="${u.id}" aria-label="Ubah ${u.name}" title="Ubah"><i class="bi bi-pencil" aria-hidden="true"></i></button>
@@ -58,8 +79,10 @@ function open(user: any | null) {
   $('#user-title')!.textContent = user ? `Ubah akun: ${user.name}` : 'Tambah akun';
   clearFormErrors(form);
   form.reset();
+  setHtml(unitSelect, options(units.map((u) => ({ value: u.id, label: `${u.code} — ${u.name}` })), user?.unit_id, 'Tanpa unit'));
   if (user) fillForm(form, user);
-  else roleSelect.value = 'operator';
+  else roleSelect.value = 'opd';
+  syncUnit();
   $('#pw-required')!.hidden = Boolean(user);
   $('#pw-help')!.textContent = user ? 'Kosongkan jika tidak ingin mengganti kata sandi. Minimal 8 karakter, huruf dan angka.' : 'Minimal 8 karakter, mengandung huruf dan angka.';
   // Admins cannot demote or deactivate themselves (also enforced by the server).
@@ -79,6 +102,8 @@ form.addEventListener('submit', async (event) => {
     try {
       const body = formData(form);
       if (editing?.id === me.id) Object.assign(body, { role: 'admin', is_active: true });
+      if (body.role === 'opd' && !body.unit_id) throw invalid('unit_id', 'Pilih unit untuk akun staf perangkat daerah.');
+      body.unit_id = body.unit_id ? Number(body.unit_id) : null;
       const res = await api(editing ? `/users/${editing.id}` : '/users', { method: editing ? 'PUT' : 'POST', body });
       toast(res?.message ?? 'Akun disimpan.');
       modal.hide();
@@ -96,7 +121,7 @@ rows.addEventListener('click', async (event) => {
   const del = target.closest<HTMLButtonElement>('[data-delete]');
   if (!del) return;
   const u = items.find((x) => String(x.id) === del.dataset.delete);
-  if (!u || !(await confirmDialog({ title: 'Hapus akun?', message: `Akun ${u.email} akan dihapus. Permohonan dan riwayat yang pernah dibuat tetap tersimpan.` }))) return;
+  if (!u || !(await confirmDialog({ title: 'Hapus akun?', message: `Akun ${u.email} akan dihapus. Laporan dan riwayat yang pernah dibuat tetap tersimpan.` }))) return;
   await withLoading(del, async () => {
     try {
       toast((await api(`/users/${u.id}`, { method: 'DELETE' }))?.message ?? 'Akun dihapus.');

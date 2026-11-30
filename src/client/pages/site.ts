@@ -5,7 +5,7 @@ import { MAX_TEXT, getImageUrl, getText, resetOverrides, saveImage, saveText, va
 // Admin-only "Tampilan Situs": home/sign-in image + texts, stored in this browser only (see lib/site-overrides.ts).
 await mountApp('site', ['admin']);
 
-const DEFAULT_BANNER = '/img/sawah.webp';
+const DEFAULT_BANNER = '/img/ornamen.svg';
 const preview = $<HTMLImageElement>('#banner-preview')!;
 const drop = $('#banner-drop')!;
 const input = $<HTMLInputElement>('#banner-file')!;
@@ -51,7 +51,7 @@ async function useFile(file: File | undefined) {
     try {
       await saveImage('banner', file);
       await refreshPreview();
-      toast('Gambar beranda dan halaman masuk diperbarui.');
+      toast('Gambar latar halaman masuk diperbarui.');
     } catch (err) {
       showError(err);
     }

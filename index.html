@@ -4,79 +4,98 @@
     <meta charset="utf-8" />
     <script src="/theme-init.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="DesaHub — demo layanan surat desa secara daring (proyek portofolio independen, data sintetis)." />
+    <meta name="description" content="RencanaKita — demo pemantauan program dan kegiatan daerah Kabupaten Contoh (proyek portofolio independen, data dan anggaran simulasi)." />
     <meta name="robots" content="noindex" />
-    <title>Layanan Surat Desa · DesaHub</title>
+    <title>Beranda · RencanaKita</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <div id="page" hidden>
-      <section class="hero container-app" aria-labelledby="hero-title">
-        <div class="row g-3">
-          <div class="col-lg-7"><div class="hero-card">
-            <span class="eyebrow">Layanan mandiri warga · Desa Contoh Makmur</span>
-            <h1 id="hero-title" data-editable="hero_title">Urus surat desa dari rumah</h1>
-            <p class="lede" data-editable="hero_text">Ajukan surat keterangan tanpa antre di balai desa, pantau prosesnya, lalu unduh surat PDF yang sudah ditandatangani kepala desa.</p>
-            <form class="track-box mt-3" action="/lacak.html" method="get" role="search" aria-label="Lacak permohonan">
-              <label class="label-caps d-block mb-2" for="hero-code">Sudah mengajukan? Lacak dengan kode</label>
-              <div class="input-group"><span class="input-group-text bg-transparent"><i class="bi bi-search" aria-hidden="true"></i></span>
-                <input class="form-control mono text-uppercase" id="hero-code" name="kode" placeholder="DH-7K3MQ9" maxlength="9" autocomplete="off" required />
-                <button class="btn btn-outline-maroon" type="submit">Lacak status</button></div>
-            </form>
-            <div class="d-flex flex-wrap gap-2 mt-3">
-              <a class="btn btn-primary btn-lg" href="#ajukan"><i class="bi bi-file-earmark-plus me-1" aria-hidden="true"></i>Ajukan surat sekarang</a>
-              <a class="btn btn-light btn-lg" href="#cara-kerja">Cara kerjanya</a>
-            </div>
-          </div></div>
-          <div class="col-lg-5"><aside class="hero-side" aria-label="Ringkasan layanan">
-            <div class="hero-photo" data-editable-bg="banner" role="img" aria-label="Ilustrasi sawah berundak di pagi hari"></div>
-            <div class="side-body">
-              <h2>Layanan surat bulan ini</h2>
-              <div class="figure-row" id="public-stats"><div><b>—</b><span>surat selesai</span></div><div><b>—</b><span>rata-rata jam proses</span></div><div><b>—</b><span>sedang diproses</span></div></div>
-              <p class="credit">Gambar sawah: ilustrasi buatan AI (Google Stitch), bukan foto lokasi nyata.</p>
-            </div>
-          </aside></div>
+      <section class="hero ornament" id="beranda" aria-labelledby="hero-title">
+        <div class="container-app">
+          <span class="kicker" style="color:var(--cream)"><i class="bi bi-shield-check" aria-hidden="true"></i>Sistem pemantauan program &amp; kegiatan daerah</span><br />
+          <img class="emblem mt-3" src="/brand/lambang.svg" alt="Lambang fiktif Kabupaten Contoh" width="132" height="162" />
+          <h1 id="hero-title" data-editable="hero_title">RencanaKita</h1>
+          <p class="sub mb-1" data-editable="hero_text">Portal pemantauan program dan kegiatan pembangunan Kabupaten Contoh</p>
+          <p class="motto mb-0">"Rencana Bersama, Hasil Nyata"</p>
+          <form class="hero-search" id="hero-search" role="search" aria-label="Cari program">
+            <label class="visually-hidden" for="hero-q">Cari program, kegiatan, atau kecamatan</label>
+            <input id="hero-q" type="search" placeholder="Cari program, kegiatan, atau kecamatan…" autocomplete="off" maxlength="80" />
+            <button class="btn btn-primary px-4" type="submit">Telusuri <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+          </form>
+          <div class="hero-tags">Topik: <a href="#program" data-q="jalan">Jalan</a><a href="#program" data-q="irigasi">Irigasi</a><a href="#program" data-q="stunting">Stunting</a><a href="#program" data-q="sekolah">Sekolah</a></div>
+        </div>
+      </section>
+      <div class="fan" id="fan" aria-label="Program unggulan"></div>
+
+      <section class="section container-app" aria-label="Angka utama"><div class="row g-3" id="figures"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div></section>
+
+      <section class="section container-app pt-0" aria-labelledby="about-title">
+        <div class="panel has-vlabel "><div class="vlabel" aria-hidden="true"><span>Tentang RencanaKita</span></div><div class="panel-body"><span class="kicker"><i class="bi bi-diagram-3" aria-hidden="true"></i>Tata kelola terbuka</span>
+          <h2 class="mt-2" id="about-title">Satu tempat untuk rencana, progres, dan bukti kegiatan daerah</h2>
+          <p class="lead-sm">Setiap perangkat daerah melaporkan progres fisik dan realisasi anggaran (simulasi) tiap triwulan, lengkap dengan bukti.
+          Bappeda memverifikasi sebelum angka tampil di dasbor, jadi yang Anda lihat di sini adalah progres yang sudah diperiksa.</p>
+          <div class="row g-3 mt-1">
+            <div class="col-md-4"><div class="d-flex gap-2"><i class="bi bi-clipboard-check fs-4 text-primary" aria-hidden="true"></i><div><b>Laporan triwulan</b><div class="small text-muted">Progres kumulatif, realisasi, capaian indikator, kendala.</div></div></div></div>
+            <div class="col-md-4"><div class="d-flex gap-2"><i class="bi bi-patch-check fs-4 text-primary" aria-hidden="true"></i><div><b>Diverifikasi Bappeda</b><div class="small text-muted">Hanya laporan terverifikasi yang dihitung.</div></div></div></div>
+            <div class="col-md-4"><div class="d-flex gap-2"><i class="bi bi-calculator fs-4 text-primary" aria-hidden="true"></i><div><b>Anggaran simulasi</b><div class="small text-muted">Semua rupiah di demo ini angka buatan, bukan APBD.</div></div></div></div>
+          </div></div></div>
+      </section>
+
+      <section class="section container-app" id="program" aria-labelledby="program-title">
+        <div class="panel has-vlabel "><div class="vlabel" aria-hidden="true"><span>Program Unggulan</span></div><div class="panel-body"><div class="section-head"><div><span class="kicker"><i class="bi bi-stars" aria-hidden="true"></i>Prioritas tahun ini</span><h2 id="program-title">Program dan progresnya</h2></div>
+            <div class="pill-tabs" id="unit-filter" role="group" aria-label="Saring menurut perangkat daerah"></div></div>
+          <div class="row g-3" id="program-grid"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div></div></div>
+      </section>
+
+      <section class="section container-app" id="peta" aria-labelledby="peta-title">
+        <div class="section-head"><div><span class="kicker"><i class="bi bi-map" aria-hidden="true"></i>Sebaran kegiatan</span><h2 id="peta-title">Peta 12 kecamatan</h2></div>
+          <p class="text-muted mb-0" style="max-width:46ch">Pilih kecamatan untuk melihat jumlah kegiatan, pagu simulasi, dan progresnya. Peta dan nama kecamatan fiktif.</p></div>
+        <div class="map-wrap">
+          <div class="panel"><div class="panel-body"><div id="map"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div><div class="legend mt-2" id="map-legend"></div></div></div>
+          <div class="panel"><div class="panel-body" id="map-side" aria-live="polite"></div></div>
         </div>
       </section>
 
-      <section class="section container-app" id="ajukan" aria-labelledby="ajukan-title">
-        <div class="section-head"><div><span class="eyebrow">Langkah 1 · Pilih jenis surat</span><h2 id="ajukan-title">Surat apa yang Anda perlukan?</h2></div>
-          <p class="text-muted mb-0" style="max-width:46ch">Pilih satu jenis surat. Formulir di bawah menyesuaikan isian khususnya.</p></div>
-        <div class="type-grid" id="types" role="group" aria-label="Jenis surat"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div>
-
-        <div class="form-shell mt-4" id="form-shell">
-          <aside class="form-aside">
-            <div class="label-caps">Persyaratan</div>
-            <div id="req-text" class="mt-1">Pilih jenis surat untuk melihat persyaratannya.</div>
-            <div class="label-caps mt-3">Yang perlu diketahui</div>
-            <ul>
-              <li>Gunakan NIK demo berformat <span class="mono">DEMO-</span> + 10 angka. Jangan memasukkan NIK asli.</li>
-              <li>Lampiran boleh dikosongkan. Bila diisi: PDF, JPG, atau PNG, maksimal 2 MB.</li>
-              <li>Nomor surat baru terbit saat kepala desa menandatangani.</li>
-            </ul>
-            <div class="label-caps">Pola nomor surat</div>
-            <div class="mono small mt-1">SKU/007/DS-CMK/XI/2026</div>
-            <div class="small text-muted">jenis / urut / kode desa / bulan / tahun</div>
-          </aside>
-          <div class="form-main">
-            <div id="signed-in-note"></div>
-            <form id="request-form" novalidate aria-labelledby="form-title">
-              <h3 class="h5 mb-3" id="form-title">Formulir permohonan</h3>
-              <div id="request-fields"></div>
-            </form>
-            <div id="success" hidden></div>
-          </div>
+      <section class="section container-app" aria-labelledby="quick-title">
+        <h2 class="visually-hidden" id="quick-title">Akses cepat</h2>
+        <div class="quick">
+          <a href="#program"><i class="bi bi-diagram-3" aria-hidden="true"></i>Program<small>8 program prioritas</small></a>
+          <a href="#linimasa"><i class="bi bi-calendar-range" aria-hidden="true"></i>Linimasa<small>TW1–TW4</small></a>
+          <a href="/masuk.html"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Laporan Triwulan<small>untuk petugas</small></a>
+          <a href="/masuk.html"><i class="bi bi-sliders" aria-hidden="true"></i>Simulasi Anggaran<small>skenario pagu</small></a>
+          <a href="/masuk.html"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Rekap &amp; Ekspor<small>Excel</small></a>
+          <a href="#lambang"><i class="bi bi-shield" aria-hidden="true"></i>Arti Lambang<small>Kabupaten Contoh</small></a>
         </div>
       </section>
 
-      <section class="section container-app" id="cara-kerja" aria-labelledby="flow-title">
-        <div class="section-head"><div><span class="eyebrow">Alur layanan</span><h2 id="flow-title">Dari formulir sampai surat PDF</h2></div></div>
-        <div class="steps-strip">
-          <div class="step-card"><span class="no">01</span><h3>Ajukan</h3><p>Isi formulir dari HP atau komputer. Anda langsung mendapat kode lacak.</p></div>
-          <div class="step-card"><span class="no">02</span><h3>Diperiksa operator</h3><p>Operator desa mencocokkan data. Bila ada yang kurang, Anda diminta memperbaiki.</p></div>
-          <div class="step-card"><span class="no">03</span><h3>Ditandatangani kepala desa</h3><p>Saat tanda tangan, nomor surat terbit otomatis dan tercatat di buku agenda.</p></div>
-          <div class="step-card"><span class="no">04</span><h3>Unduh PDF</h3><p>Surat bisa diunduh lewat kode lacak. Kode QR di surat membuka halaman verifikasi.</p></div>
-        </div>
+      <section class="section container-app" id="linimasa" aria-labelledby="linimasa-title">
+        <div class="panel has-vlabel pin-quarters"><div class="vlabel" aria-hidden="true"><span>Siklus Triwulan</span></div><div class="panel-body"><div class="section-head"><div><span class="kicker"><i class="bi bi-calendar-range" aria-hidden="true"></i>Pengendalian berkala</span><h2 id="linimasa-title">Empat triwulan, satu linimasa</h2></div>
+            <p class="text-muted mb-0" style="max-width:44ch">Progres fisik kumulatif (tertimbang pagu) dari laporan yang sudah diverifikasi Bappeda.</p></div>
+          <div class="qline" aria-hidden="true"><span id="qline-fill"></span></div>
+          <div class="qstrip" id="quarters"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div></div></div>
+      </section>
+
+      <section class="section container-app" id="lambang" aria-labelledby="lambang-title">
+        <div class="panel has-vlabel "><div class="vlabel" aria-hidden="true"><span>Arti Lambang</span></div><div class="panel-body"><div class="emblem-panel">
+            <div class="frame"><img src="/brand/lambang.svg" alt="Lambang fiktif Kabupaten Contoh" width="230" height="282" loading="lazy" />
+              <p class="small text-muted mt-2 mb-0">Lambang fiktif buatan untuk demo portofolio ini, bukan lambang daerah resmi mana pun.</p></div>
+            <div><span class="kicker"><i class="bi bi-shield" aria-hidden="true"></i>Gambar, semboyan, warna</span>
+              <h2 class="mt-2" id="lambang-title">Makna lambang Kabupaten Contoh</h2>
+              <p class="lead-sm">Mengikuti kebiasaan lambang daerah di Indonesia: perisai sebagai bingkai, gambar alam dan pembangunan di dalamnya, dan pita semboyan di bawahnya.</p>
+              <div class="meaning mt-3">
+                <div><b>Perisai</b>Kesiapan pemerintah daerah melindungi warga dan menjaga rencana pembangunan tetap pada jalurnya.</div>
+                <div><b>Matahari terbit, lima sinar</b>Keterbukaan informasi: lima tahap rencana, laporan, verifikasi, evaluasi, dan publikasi.</div>
+                <div><b>Dua bukit dan sawah berundak</b>Kekayaan alam dan pertanian yang menjadi tumpuan ekonomi warga.</div>
+                <div><b>Sungai berkelok</b>Anggaran dan layanan yang mengalir sampai ke kecamatan terjauh.</div>
+                <div><b>Teal dan emas</b>Teal untuk keteduhan dan keberlanjutan, emas untuk hasil kerja yang nyata.</div>
+                <div><b>Pita "Rencana Bersama, Hasil Nyata"</b>Rencana disusun bersama warga dan diukur dari hasilnya.</div>
+              </div></div></div></div></div>
+      </section>
+
+      <section class="section container-app pt-0">
+        <div class="cta-band ornament"><div><h2>Petugas perangkat daerah dan Bappeda</h2><p>Masuk untuk melaporkan progres triwulan, memverifikasi laporan, dan menyusun simulasi anggaran.</p></div>
+          <a class="btn btn-gold btn-lg" href="/masuk.html"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Masuk petugas</a></div>
       </section>
     </div>
     <script type="module" src="/src/client/pages/home.ts"></script>

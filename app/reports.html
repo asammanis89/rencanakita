@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="RencanaKita — demo pemantauan program dan kegiatan daerah Kabupaten Contoh (proyek portofolio independen, data dan anggaran simulasi)." />
+    <meta name="robots" content="noindex" />
+    <title>Laporan Triwulan · RencanaKita</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="page" hidden>
+      <section class="band ornament"><div class="container-app">
+        <div><span class="kicker"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Pengendalian</span><h1 id="reports-title">Laporan triwulan</h1><p class="lead-sm" id="reports-sub">Antrean verifikasi dan riwayat laporan progres semua kegiatan.</p></div>
+        
+      </div></section>
+      <div class="container-app page-body">
+        <div class="panel mb-3"><div class="panel-body">
+          <div class="pill-tabs mb-3" id="status-tabs" role="group" aria-label="Saring menurut status laporan"></div>
+          <form id="filters" class="row g-2 align-items-end" aria-label="Saring laporan">
+            <div class="col-6 col-md-3"><label class="form-label" for="f-quarter">Triwulan</label><select class="form-select" id="f-quarter" name="quarter"></select></div>
+            <div class="col-6 col-md-5"><label class="form-label" for="f-unit">Perangkat daerah</label><select class="form-select" id="f-unit" name="unit_id"></select></div>
+          </form>
+        </div></div>
+        <div class="panel"><div class="table-responsive"><table class="table table-hover table-stack">
+          <caption class="visually-hidden">Laporan triwulan</caption>
+          <thead><tr><th>Kegiatan</th><th>Perangkat daerah</th><th>Triwulan</th><th>Progres fisik</th><th>Realisasi (simulasi)</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+          <tbody id="rows" data-auto-animate></tbody></table></div>
+          <div id="empty"></div><div id="pager"></div></div>
+      </div>
+    </div>
+    <script type="module" src="/src/client/pages/reports.ts"></script>
+  </body>
+</html>

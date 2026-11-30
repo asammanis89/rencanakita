@@ -1,24 +1,25 @@
+import autoAnimate from '@formkit/auto-animate';
 import { gsap } from 'gsap';
+import { Flip } from 'gsap/Flip';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import Lenis from 'lenis';
+import { animate, hover, inView, press } from 'motion';
 
 /*
- * Page motion with GSAP 3 + ScrollTrigger.
- * One MutationObserver animates whatever the pages render, so no page needs its own animation code:
- *   - headings and banners fade up on load,
- *   - cards and tiles reveal in small staggered batches as they scroll into view,
- *   - table rows and list items stagger in each time a list is (re)rendered,
- *   - numbers in stat cards count up.
- * prefers-reduced-motion: nothing moves and every element keeps its final state.
+ * Page motion for RencanaKita — four libraries, each for what it does best:
+ *   - Lenis: smooth scrolling, driven by the GSAP ticker so ScrollTrigger reads the same position.
+ *   - GSAP: ScrollTrigger reveals and pinned sections, SplitText word reveals on titles, Flip for filtered grids, count-up.
+ *   - Motion (motion.dev): spring hover/press on cards and buttons, `inView` meter fills.
+ *   - @formkit/auto-animate: rows and lists that change (`[data-auto-animate]`).
+ * One MutationObserver animates whatever pages render. prefers-reduced-motion: Lenis is not started and nothing moves.
  */
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
+export { animate, Flip, gsap, inView, ScrollTrigger };
 
-const CARDS = '.card, .stat-card, .type-card, .step-card, .req-card, .hero-card, .hero-side, .auth-card';
-const HEAD = '.page-band .container-app > *, .auth-side > *:not(h1)';
-const ROWS = 'tbody > tr, .list-group > .list-group-item, .timeline > li';
-const NUMBERS = '.stat-value';
-
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const seen = new WeakSet<Element>();
+const fresh = <T extends Element>(els: T[]) => els.filter((el) => !seen.has(el) && (seen.add(el), true));
 
 /** Splits "3.330", "74.4%", "120" into a number plus formatting; null when the text is not a plain figure. */
 export function parseFigure(text: string): { value: number; decimals: number; grouped: boolean; suffix: string } | null {
@@ -35,13 +36,16 @@ function countUp(el: Element) {
   const final = el.textContent ?? '';
   const fig = parseFigure(final);
   if (!fig || fig.value === 0) return;
+  const comma = final.includes(',');
   const state = { n: 0 };
   gsap.to(state, {
     n: fig.value,
-    duration: 1.1,
-    ease: 'power1.out',
+    duration: 1.2,
+    ease: 'power2.out',
+    scrollTrigger: { trigger: el, start: 'top 95%', once: true },
     onUpdate: () => {
-      el.textContent = (fig.grouped ? Math.round(state.n).toLocaleString('id-ID') : state.n.toFixed(fig.decimals)) + fig.suffix;
+      const text = fig.grouped ? Math.round(state.n).toLocaleString('id-ID') : state.n.toFixed(fig.decimals);
+      el.textContent = (comma ? text.replace('.', ',') : text) + fig.suffix;
     },
     onComplete: () => {
       el.textContent = final;
@@ -49,65 +53,81 @@ function countUp(el: Element) {
   });
 }
 
-const fresh = (els: Element[]) => els.filter((el) => !seen.has(el) && (seen.add(el), true));
+let lenis: Lenis | null = null;
+/** Smooth scroll (not under reduced motion). Modals, drawers, menus and scrollable tables keep native scrolling. */
+function startLenis() {
+  if (lenis || reduced()) return;
+  lenis = new Lenis({
+    lerp: 0.11,
+    anchors: { offset: -90 },
+    prevent: (node: HTMLElement) => Boolean(node.closest?.('.modal, .offcanvas, .dropdown-menu, .gantt, .table-responsive, .pill-tabs')),
+  });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis?.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+  // Bootstrap modals lock the page; pause Lenis meanwhile.
+  document.addEventListener('show.bs.modal', () => lenis?.stop());
+  document.addEventListener('hidden.bs.modal', () => lenis?.start());
+  document.addEventListener('show.bs.offcanvas', () => lenis?.stop());
+  document.addEventListener('hidden.bs.offcanvas', () => lenis?.start());
+}
+export const scrollToTarget = (target: HTMLElement | string) =>
+  lenis ? lenis.scrollTo(target, { offset: -90 }) : (typeof target === 'string' ? document.querySelector(target) : target)?.scrollIntoView();
 
-function animate(root: ParentNode) {
-  const head = fresh([...root.querySelectorAll(HEAD)]);
-  if (head.length) gsap.from(head, { opacity: 0, y: 16, duration: 0.5, stagger: 0.06, ease: 'power2.out', clearProps: 'opacity,transform' });
+const HEADLINES = '.band h1, .hero h1, .auth-side h1, [data-split]';
+const CARDS = '.panel, .stat, .card, .quick a, .qcard, .meaning > div';
+const ROWS = 'tbody > tr, .timeline > li, .gantt-row:not(.head)';
 
-  const cards = fresh([...root.querySelectorAll(CARDS)]).filter((el) => !el.closest('.modal'));
+function splitHeadings(root: ParentNode) {
+  for (const el of fresh([...root.querySelectorAll<HTMLElement>(HEADLINES)])) {
+    const split = SplitText.create(el, { type: 'words', mask: 'words', aria: 'auto' });
+    gsap.from(split.words, { yPercent: 110, opacity: 0, duration: 0.7, stagger: 0.05, ease: 'power3.out', delay: 0.05 });
+  }
+}
+
+function reveal(root: ParentNode) {
+  const cards = fresh([...root.querySelectorAll<HTMLElement>(CARDS)]).filter((el) => !el.closest('.modal, .offcanvas'));
   if (cards.length) {
-    gsap.set(cards, { opacity: 0, y: 20 });
+    gsap.set(cards, { opacity: 0, y: 24 });
     ScrollTrigger.batch(cards, {
-      start: 'top 92%',
+      start: 'top 94%',
       once: true,
-      onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.55, stagger: 0.07, ease: 'power2.out', clearProps: 'opacity,transform' }),
+      onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'opacity,transform' }),
     });
   }
-
-  const rows = fresh([...root.querySelectorAll(ROWS)]).slice(0, 30);
-  if (rows.length) gsap.from(rows, { opacity: 0, y: 8, duration: 0.3, stagger: 0.025, ease: 'power1.out', clearProps: 'opacity,transform' });
-
-  for (const el of fresh([...root.querySelectorAll(NUMBERS)])) countUp(el);
-}
-
-const HEADLINES = '.auth-side h1, .page-band h1, .hero h1';
-const PARALLAX = '.auth-side, .hero-photo';
-
-/** Wraps each word of a headline in a span (text stays in reading order) and lets the words rise in one by one. */
-function revealWords(el: Element) {
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  const texts: Text[] = [];
-  while (walker.nextNode()) texts.push(walker.currentNode as Text);
-  for (const node of texts) {
-    const parts = (node.textContent ?? '').split(/(\s+)/);
-    const frag = document.createDocumentFragment();
-    for (const part of parts) {
-      if (!part) continue;
-      if (/^\s+$/.test(part)) frag.append(part);
-      else {
-        const span = document.createElement('span');
-        span.className = 'w';
-        span.textContent = part;
-        frag.append(span);
-      }
-    }
-    node.replaceWith(frag);
+  const rows = fresh([...root.querySelectorAll(ROWS)]).slice(0, 40);
+  if (rows.length) gsap.from(rows, { opacity: 0, y: 8, duration: 0.3, stagger: 0.02, ease: 'power1.out', clearProps: 'opacity,transform' });
+  for (const el of fresh([...root.querySelectorAll('.stat .val, [data-count]')])) countUp(el);
+  for (const bar of fresh([...root.querySelectorAll<HTMLElement>('.meter > span')])) {
+    bar.style.transform = 'scaleX(0)';
+    inView(bar, () => {
+      animate(bar, { scaleX: [0, 1] }, { type: 'spring', bounce: 0.15, duration: 1 });
+    });
   }
-  gsap.from(el.querySelectorAll('.w'), { opacity: 0, yPercent: 60, rotate: 3, duration: 0.6, stagger: 0.05, ease: 'power3.out', clearProps: 'all' });
-}
-
-/** Background photos drift slower than the page (scrubbed to scroll). */
-function parallax(root: ParentNode) {
-  for (const el of fresh([...root.querySelectorAll(PARALLAX)].map((e) => e as Element)).filter((e) => !e.closest('.modal'))) {
-    gsap.fromTo(el, { backgroundPositionY: '35%' }, { backgroundPositionY: '65%', ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+  for (const list of fresh([...root.querySelectorAll<HTMLElement>('[data-auto-animate]')])) autoAnimate(list, { duration: 260 });
+  // Ornament bands drift slower than the page.
+  for (const band of fresh([...root.querySelectorAll<HTMLElement>('.ornament')])) {
+    gsap.fromTo(band, { backgroundPositionY: '0px' }, { backgroundPositionY: '120px', ease: 'none', scrollTrigger: { trigger: band, start: 'top top', end: 'bottom top', scrub: true } });
   }
 }
 
-/** Material-style ripple from the pointer position on every button. */
+/** Motion springs: cards lift on hover, buttons sink on press. */
+function springs() {
+  const spring = { type: 'spring', stiffness: 380, damping: 26 } as const;
+  hover('.stat, .quick a, .qcard, .panel-link', (el) => {
+    animate(el, { y: -4 }, spring);
+    return () => animate(el, { y: 0 }, spring);
+  });
+  press('.btn, .theme-toggle, .pill-tabs button, .qbtn', (el) => {
+    animate(el, { scale: 0.96 }, spring);
+    return () => animate(el, { scale: 1 }, spring);
+  });
+}
+
+/** Material-style ripple from the pointer position. */
 function ripples() {
   document.addEventListener('pointerdown', (e) => {
-    const btn = (e.target as Element).closest?.('.btn, .theme-toggle, .site-nav a, .tabbar a, .tabbar button, .drawer-nav a, .type-card');
+    const btn = (e.target as Element).closest?.('.btn, .theme-toggle, .site-nav a, .sheet-nav a, .quick a');
     if (!btn) return;
     const rect = btn.getBoundingClientRect();
     const dot = document.createElement('span');
@@ -122,24 +142,39 @@ function ripples() {
 }
 
 let started = false;
-/** Starts the page motion; safe to call more than once. */
+/** Starts page motion; safe to call more than once. */
 export function startMotion(root: HTMLElement = document.body) {
   if (started || reduced()) return;
   started = true;
+  startLenis();
   ripples();
-  for (const h of fresh([...root.querySelectorAll(HEADLINES)])) revealWords(h);
-  parallax(root);
-  animate(root);
+  springs();
+  splitHeadings(root);
+  reveal(root);
   let queued = false;
   new MutationObserver(() => {
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      for (const h of fresh([...root.querySelectorAll(HEADLINES)])) revealWords(h);
-      parallax(root);
-      animate(root);
+      splitHeadings(root);
+      reveal(root);
       ScrollTrigger.refresh();
     });
   }).observe(root, { childList: true, subtree: true });
+}
+
+/** Re-orders a grid with GSAP Flip: `mutate` changes the DOM (filter/sort), the items glide to their new places. */
+export function flipUpdate(container: HTMLElement, mutate: () => void) {
+  if (reduced()) return mutate();
+  const state = Flip.getState(container.children);
+  mutate();
+  Flip.from(state, {
+    duration: 0.55,
+    ease: 'power2.inOut',
+    absolute: true,
+    nested: true,
+    onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.4 }),
+    onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.3 }),
+  });
 }

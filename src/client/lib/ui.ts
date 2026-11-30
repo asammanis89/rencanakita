@@ -1,81 +1,62 @@
 import { BarController, BarElement, CategoryScale, Chart, Legend, LinearScale, Tooltip } from 'chart.js';
-import { MAX_UPLOAD_BYTES, STATUS_LABELS, type RequestStatus } from '../../shared/constants';
-import type { ExtraField } from '../../shared/letter';
+import {
+  ACTIVITY_STATUS_LABELS,
+  MAX_UPLOAD_BYTES,
+  REPORT_STATUS_LABELS,
+  rupiah,
+  rupiahShort,
+  type ActivityStatus,
+  type ReportStatus,
+} from '../../shared/constants';
 import { ApiError } from './api';
 import { formatBytes, html, raw } from './dom';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
-Chart.defaults.font.family = "'Public Sans', system-ui, sans-serif";
+Chart.defaults.font.family = "'Figtree', system-ui, sans-serif";
 Chart.defaults.font.size = 12;
 
 // ---------- Shapes (see docs/API_DOCUMENTATION.md) ----------
 
-export interface LetterType { id: number; code: string; name: string; description: string; requirements: string; fields: ExtraField[] }
-export interface RequestRow {
-  id: number; tracking_code: string; letter_type_id: number; letter_code: string; letter_name: string; user_id: number | null; status: RequestStatus;
-  applicant_name: string; applicant_nik: string; birth_place: string; birth_date: string; gender: string; occupation: string; address: string;
-  rt: string; rw: string; phone: string | null; purpose: string; public_note: string | null; submitted_at: string; finished_at: string | null;
-  updated_at: string; has_attachment: number; letter_number: string | null; details?: Record<string, string | number>;
+export interface Activity {
+  id: number; code: string; name: string; year: number; program_id: number; program_code: string; program_name: string;
+  unit_id: number; unit_code: string; unit_name: string; location: string; start_date: string; end_date: string;
+  budget: number; progress: number; realization: number; verified_quarter: string | null; status: ActivityStatus;
 }
-export interface RequestEvent { id: number; actor_name: string | null; from_status: RequestStatus | null; to_status: RequestStatus; note: string | null; created_at: string }
-export interface RequestDetail extends RequestRow {
-  status_label: string;
-  events: RequestEvent[];
-  attachment: { original_name: string; mime_type: string; size_bytes: number } | null;
-  letter: { number: string; letter_date: string; verify_code: string; signer_name: string; signed_at: string } | null;
-  body_template: string;
-  actions: { name: string; label: string; note_required: boolean }[];
-  can_edit: boolean;
-  details: Record<string, string | number>;
-}
+export interface Program { id: number; code: string; name: string; description: string; unit_id: number; unit_name: string; activities: number; budget: number; realization: number; progress: number; late: number }
 export interface Meta { total: number; page: number; per_page: number; last_page: number }
 
 // ---------- Formatting ----------
 
-export const number = (n: unknown) => (n === null || n === undefined || n === '' ? '—' : Number(n).toLocaleString('id-ID'));
+export const number = (n: unknown, digits = 0) =>
+  n === null || n === undefined || n === '' ? '—' : Number(n).toLocaleString('id-ID', { maximumFractionDigits: digits });
+export const pct = (n: unknown) => `${number(n, 1)}%`;
+export { rupiah, rupiahShort };
 
-/** "2 jam lalu", "3 hari lalu" from a UTC `YYYY-MM-DD HH:MM:SS`. */
-export function ago(value: string | null | undefined): string {
-  if (!value) return '—';
-  const ms = Date.now() - Date.parse(`${value.replace(' ', 'T')}Z`);
-  if (Number.isNaN(ms)) return '—';
-  const h = ms / 3_600_000;
-  if (h < 1) return `${Math.max(1, Math.round(ms / 60_000))} menit lalu`;
-  if (h < 24) return `${Math.round(h)} jam lalu`;
-  return `${Math.round(h / 24)} hari lalu`;
+const ACTIVITY_ICONS: Record<ActivityStatus, string> = { belum_mulai: 'hourglass', berjalan: 'play-circle', selesai: 'check2-circle', terlambat: 'exclamation-triangle' };
+export const activityChip = (s: ActivityStatus) =>
+  html`<span class="chip as-${s}"><i class="bi bi-${ACTIVITY_ICONS[s]}" aria-hidden="true"></i>${ACTIVITY_STATUS_LABELS[s]}</span>`;
+const REPORT_ICONS: Record<ReportStatus, string> = { draf: 'pencil', diajukan: 'send', diverifikasi: 'patch-check', dikembalikan: 'arrow-return-left' };
+export const reportChip = (s: ReportStatus) =>
+  html`<span class="chip rs-${s}"><i class="bi bi-${REPORT_ICONS[s]}" aria-hidden="true"></i>${REPORT_STATUS_LABELS[s]}</span>`;
+export const codeChip = (code: string) => html`<span class="chip chip-code">${code}</span>`;
+export const simNote = () => html`<span class="sim-note" title="Angka anggaran simulasi, bukan APBD"><i class="bi bi-calculator" aria-hidden="true"></i>simulasi</span>`;
+export const meter = (value: number, opts: { gold?: boolean; target?: number; label?: string } = {}) =>
+  html`<div class="meter ${opts.gold ? 'gold' : ''}" role="img" aria-label="${opts.label ?? 'Progres'} ${number(value, 1)} persen" style="--v:${Math.min(100, Math.max(0, value))}%${opts.target !== undefined ? `;--t:${Math.min(100, opts.target)}%` : ''}"><span></span>${opts.target !== undefined ? html`<i class="target" aria-hidden="true"></i>` : raw('')}</div>`;
+
+export function stat(icon: string, value: string, label: string, opts: { hint?: string; href?: string; accent?: boolean; col?: string } = {}) {
+  const inner = html`<span class="ico"><i class="bi bi-${icon}" aria-hidden="true"></i></span><span><span class="val">${value}</span><span class="lbl d-block">${label}</span>${opts.hint ? html`<span class="hint d-block">${opts.hint}</span>` : raw('')}</span>`;
+  const cls = `stat ${opts.accent ? 'accent' : ''}`;
+  return html`<div class="${opts.col ?? 'col-6 col-xl'}">${opts.href ? html`<a class="${cls}" href="${opts.href}">${inner}</a>` : html`<div class="${cls}">${inner}</div>`}</div>`;
 }
 
-const STATUS_ICONS: Record<RequestStatus, string> = {
-  diajukan: 'send',
-  diperiksa: 'search',
-  perlu_perbaikan: 'pencil-square',
-  menunggu_ttd: 'pen',
-  selesai: 'check2-circle',
-  ditolak: 'x-circle',
-};
-
-/** Status chip: icon + text; colour is a second signal only (maroon = needs the citizen / done, sage = waiting for the head). */
-export const statusChip = (s: RequestStatus) =>
-  html`<span class="pill st-${s}"><i class="bi bi-${STATUS_ICONS[s] ?? 'circle'}" aria-hidden="true"></i>${STATUS_LABELS[s] ?? s}</span>`;
-
-export const typePill = (code: string, name = '') => html`<span class="pill pill-type" title="${name}">${code}</span>`;
-export const codeText = (code: string) => html`<span class="code">${code}</span>`;
-
-export function statCard(icon: string, value: unknown, label: string, opts: { href?: string; hint?: string; variant?: 'accent' | 'solid'; col?: string; raw?: boolean } = {}) {
-  const inner = html`<div class="stat-top"><span>${label}</span><i class="bi bi-${icon}" aria-hidden="true"></i></div>
-    <div class="stat-value">${opts.raw ? String(value) : number(value)}</div>${opts.hint ? html`<div class="stat-hint">${opts.hint}</div>` : raw('')}`;
-  const cls = `stat-card ${opts.variant ?? ''}`;
-  return html`<div class="${opts.col ?? 'col-6 col-lg'}">${opts.href ? html`<a class="${cls}" href="${opts.href}">${inner}</a>` : html`<div class="${cls}">${inner}</div>`}</div>`;
-}
-
-// ---------- Charts: maroon (series 1) and sage (series 2) only, theme-aware ----------
+// ---------- Charts: teal (series 1) and gold (series 2) only, theme-aware ----------
 
 const cssVar = (name: string, fallback: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 const palette = () => ({
-  text: cssVar('--chart-text', '#5e5b57'),
-  grid: cssVar('--chart-grid', '#e4e2de'),
-  s1: cssVar('--chart-1', '#6e2233'),
-  s2: cssVar('--chart-2', '#8fa98b'),
+  text: cssVar('--chart-text', '#55625f'),
+  grid: cssVar('--chart-grid', '#e1e5e0'),
+  s1: cssVar('--chart-1', '#0f5c57'),
+  s2: cssVar('--chart-2', '#d9a441'),
 });
 
 function syncChartTheme() {
@@ -100,7 +81,7 @@ document.addEventListener('themechange', () => requestAnimationFrame(syncChartTh
 
 export interface Series { label: string; data: number[]; series?: 0 | 1 }
 
-export async function barChart(canvas: HTMLCanvasElement, labels: string[], series: Series[], opts: { horizontal?: boolean; legend?: boolean } = {}) {
+export async function barChart(canvas: HTMLCanvasElement, labels: string[], series: Series[], opts: { horizontal?: boolean; legend?: boolean; money?: boolean } = {}) {
   await document.fonts.ready;
   Chart.getChart(canvas)?.destroy();
   const p = palette();
@@ -117,10 +98,13 @@ export async function barChart(canvas: HTMLCanvasElement, labels: string[], seri
       indexAxis: opts.horizontal ? 'y' : 'x',
       maintainAspectRatio: false,
       animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
-      plugins: { legend: { display: opts.legend ?? series.length > 1, position: 'bottom', labels: { boxWidth: 12, color: p.text } } },
+      plugins: {
+        legend: { display: opts.legend ?? series.length > 1, position: 'bottom', labels: { boxWidth: 12, color: p.text } },
+        tooltip: opts.money ? { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${rupiah(Number(ctx.raw))} (simulasi)` } } : {},
+      },
       scales: {
-        x: { ticks: { color: p.text, precision: 0 }, grid: { color: p.grid, display: Boolean(opts.horizontal) } },
-        y: { beginAtZero: true, ticks: { color: p.text, precision: 0 }, grid: { color: p.grid, display: !opts.horizontal } },
+        x: { beginAtZero: true, ticks: { color: p.text, precision: 0, ...(opts.money && opts.horizontal ? { callback: (v: string | number) => rupiahShort(Number(v)) } : {}) }, grid: { color: p.grid, display: Boolean(opts.horizontal) } },
+        y: { beginAtZero: true, ticks: { color: p.text, precision: 0, ...(opts.money && !opts.horizontal ? { callback: (v: string | number) => rupiahShort(Number(v)) } : {}) }, grid: { color: p.grid, display: !opts.horizontal } },
       },
     },
   });
@@ -128,9 +112,10 @@ export async function barChart(canvas: HTMLCanvasElement, labels: string[], seri
 
 /** Hidden table that mirrors a chart for screen readers. */
 export function chartTable(caption: string, labels: string[], series: Series[]) {
-  return html`<table class="visually-hidden"><caption>${caption}</caption>
+  // Wrapped in a div: a table cannot shrink to the 1 px of .visually-hidden and would widen the page.
+  return html`<div class="visually-hidden"><table><caption>${caption}</caption>
     <thead><tr><th scope="col">Kategori</th>${series.map((s) => html`<th scope="col">${s.label}</th>`)}</tr></thead>
-    <tbody>${labels.map((l, i) => html`<tr><th scope="row">${l}</th>${series.map((s) => html`<td>${number(s.data[i] ?? 0)}</td>`)}</tr>`)}</tbody></table>`;
+    <tbody>${labels.map((l, i) => html`<tr><th scope="row">${l}</th>${series.map((s) => html`<td>${number(s.data[i] ?? 0)}</td>`)}</tr>`)}</tbody></table></div>`;
 }
 
 // ---------- Inline error with retry ----------
@@ -179,7 +164,7 @@ export function saveBlob(blob: Blob, name: string) {
 // ---------- Client-side checks (the server re-checks everything) ----------
 
 const ALLOWED = ['application/pdf', 'image/jpeg', 'image/png'];
-/** Optional attachment: PDF, JPG or PNG up to 2 MB. Returns a message or null. */
+/** Evidence file: PDF, JPG or PNG up to 2 MB. Returns a message or null. */
 export function checkFile(file: File | undefined | null): string | null {
   if (!file) return null;
   if (!ALLOWED.includes(file.type)) return 'Format berkas harus PDF, JPG, atau PNG.';
