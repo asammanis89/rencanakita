@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 270" role="img" aria-labelledby="t d">
+  <title id="t">Lambang fiktif Kabupaten Contoh</title>
+  <desc id="d">Perisai teal berbingkai emas berisi matahari terbit, dua bukit, sawah berundak, dan sungai, dengan pita semboyan Rencana Bersama, Hasil Nyata. Lambang buatan untuk demo portofolio, bukan lambang daerah resmi.</desc>
+  <defs>
+    <clipPath id="inner"><path d="M110 30 L186 49 L186 132 C186 184 152 216 110 233 C68 216 34 184 34 132 L34 49 Z"/></clipPath>
+  </defs>
+  <!-- perisai: bingkai emas, isi teal -->
+  <path d="M110 18 L198 41 L198 132 C198 192 158 228 110 248 C62 228 22 192 22 132 L22 41 Z" fill="#D9A441"/>
+  <path d="M110 30 L186 49 L186 132 C186 184 152 216 110 233 C68 216 34 184 34 132 L34 49 Z" fill="#0F5C57"/>
+  <g clip-path="url(#inner)">
+    <!-- matahari terbit dengan lima sinar -->
+    <g stroke="#D9A441" stroke-width="5" stroke-linecap="round">
+      <path d="M110 58 V44"/><path d="M84 66 L76 55"/><path d="M136 66 L144 55"/><path d="M66 86 L54 81"/><path d="M154 86 L166 81"/>
+    </g>
+    <circle cx="110" cy="102" r="30" fill="#D9A441"/>
+    <!-- dua bukit: belakang teal gelap bergaris emas, depan emas -->
+    <path d="M34 140 C70 92 112 96 150 138 Z" fill="#0B4642" stroke="#D9A441" stroke-width="3"/>
+    <path d="M80 142 C118 98 160 96 186 122 L186 142 Z" fill="#D9A441"/>
+    <!-- sawah berundak -->
+    <path d="M34 142 H186 V240 H34 Z" fill="#0F5C57"/>
+    <g fill="none" stroke="#FFF8EA" stroke-width="3.2" stroke-linecap="round">
+      <path d="M34 156 C80 146 140 146 186 156"/><path d="M34 172 C80 162 140 162 186 172"/>
+      <path d="M38 188 C82 178 138 178 182 188"/><path d="M48 204 C86 195 134 195 172 204"/>
+    </g>
+    <!-- sungai berkelok dari kaki bukit ke bawah -->
+    <path d="M112 141 C134 156 86 170 112 186 C134 200 96 212 110 236" fill="none" stroke="#FFF8EA" stroke-width="9" stroke-linecap="round"/>
+    <path d="M112 141 C134 156 86 170 112 186 C134 200 96 212 110 236" fill="none" stroke="#0F5C57" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- papan nama di atas perisai -->
+  <rect x="40" y="6" width="140" height="24" rx="5" fill="#0F5C57" stroke="#D9A441" stroke-width="3"/>
+  <text x="110" y="23" text-anchor="middle" font-family="Figtree, 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="800" textLength="118" lengthAdjust="spacingAndGlyphs" fill="#FFF8EA">KABUPATEN CONTOH</text>
+  <!-- pita semboyan -->
+  <path d="M8 236 L30 228 L30 258 L8 266 L18 251 Z" fill="#B88528"/>
+  <path d="M212 236 L190 228 L190 258 L212 266 L202 251 Z" fill="#B88528"/>
+  <path d="M26 226 C80 238 140 238 194 226 L194 256 C140 268 80 268 26 256 Z" fill="#D9A441"/>
+  <text x="110" y="250" text-anchor="middle" font-family="Figtree, 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="800" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#0B4642">RENCANA BERSAMA, HASIL NYATA</text>
+</svg>

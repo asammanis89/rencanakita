@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="DesaHub — demo layanan surat desa secara daring (proyek portofolio independen, data sintetis)." />
+    <meta name="robots" content="noindex" />
+    <title>Masuk · DesaHub</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="visually-hidden-focusable btn btn-light position-absolute m-2" style="z-index:1100" href="#login-form">Lewati ke formulir masuk</a>
+    <div class="demo-banner" role="note"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Demo portofolio independen — bukan sistem resmi pemerintah. Data sintetis.</div>
+    <div class="auth">
+      <section class="auth-side" aria-label="Tentang DesaHub" data-editable-bg="banner">
+        <a class="brand mb-auto" href="/"><b>DesaHub</b><small>Desa Contoh Makmur</small></a>
+        <span class="eyebrow mt-4" style="color:#f3d9de">Portal warga &amp; aparatur desa</span>
+        <h1 data-editable="auth_title">Satu pintu untuk surat warga Desa Contoh Makmur.</h1>
+        <p data-editable="auth_text">Operator memeriksa berkas, kepala desa menandatangani, nomor surat terbit otomatis. Warga cukup memantau dari HP.</p>
+        <p class="credit">Gambar sawah: ilustrasi buatan AI (Google Stitch), bukan foto lokasi nyata.</p>
+      </section>
+      <main class="auth-main" id="main">
+        <div class="auth-card">
+          <div class="d-flex justify-content-between align-items-center mb-3"><a href="/" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali ke beranda</a>
+            <button type="button" class="theme-toggle on-light" data-theme-toggle aria-label="Tema gelap" aria-pressed="false"><i class="bi bi-moon-stars-fill icon-to-dark" aria-hidden="true"></i><i class="bi bi-sun-fill icon-to-light" aria-hidden="true"></i></button></div>
+          <h2 class="mb-1">Masuk ke DesaHub</h2>
+          <p class="text-muted mb-4">Untuk petugas desa dan warga yang punya akun. Tanpa akun pun Anda tetap bisa <a href="/#ajukan">mengajukan surat</a>.</p>
+          <div id="login-alert" class="alert d-none" role="alert"></div>
+          <form id="login-form" novalidate>
+            <div class="mb-3"><label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control form-control-lg" id="email" name="email" autocomplete="username" required maxlength="150" /></div>
+            <div class="mb-3"><label for="password" class="form-label">Kata sandi</label>
+              <div class="input-group"><input type="password" class="form-control form-control-lg" id="password" name="password" autocomplete="current-password" required maxlength="200" />
+                <button class="btn btn-light" type="button" id="toggle-password" aria-label="Tampilkan kata sandi"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
+            <button type="submit" class="btn btn-primary btn-lg w-100" id="login-submit"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Masuk</button>
+          </form>
+          <div class="mt-4">
+            <div class="label-caps mb-2">Akun demo · kata sandi <code>Demo12345</code></div>
+            <div class="demo-grid">
+              <button type="button" class="btn btn-light demo-account" data-email="admin@desahub-demo.test"><span class="avatar" aria-hidden="true">AD</span>
+                <span><span class="fw-semibold d-block">Administrator</span><small>Jenis surat, akun, log, tampilan</small></span></button>
+              <button type="button" class="btn btn-light demo-account" data-email="operator@desahub-demo.test"><span class="avatar" aria-hidden="true">OP</span>
+                <span><span class="fw-semibold d-block">Operator desa</span><small>Periksa dan siapkan surat</small></span></button>
+              <button type="button" class="btn btn-light demo-account" data-email="kades@desahub-demo.test"><span class="avatar" aria-hidden="true">KD</span>
+                <span><span class="fw-semibold d-block">Kepala desa</span><small>Tanda tangani surat</small></span></button>
+              <button type="button" class="btn btn-light demo-account" data-email="warga@desahub-demo.test"><span class="avatar" aria-hidden="true">SR</span>
+                <span><span class="fw-semibold d-block">Warga</span><small>Siti Rahmawati, permohonan sendiri</small></span></button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/client/pages/login.ts"></script>
+  </body>
+</html>

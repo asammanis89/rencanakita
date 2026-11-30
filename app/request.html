@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="DesaHub — demo layanan surat desa secara daring (proyek portofolio independen, data sintetis)." />
+    <meta name="robots" content="noindex" />
+    <title>Detail Permohonan · DesaHub</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="page" hidden>
+      <div class="page-band"><div class="container-app">
+        <div><nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/app/requests.html" id="crumb-list">Permohonan</a></li><li class="breadcrumb-item active" aria-current="page" id="crumb">Detail</li></ol></nav><span class="eyebrow">Detail permohonan</span><h1 id="req-title">Memuat…</h1><p class="lead-sm" id="req-sub"></p></div>
+        <div class="d-flex flex-wrap gap-2"><div class="d-flex flex-wrap gap-2" id="actions"></div></div>
+      </div></div>
+      <div class="container-app page-body"><div id="detail-body"><div class="state-box"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Memuat…</span></div></div></div></div>
+    </div>
+    <div class="modal fade" id="note-modal" tabindex="-1" aria-labelledby="note-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="note-form" novalidate>
+          <div class="modal-header"><h2 class="modal-title fs-5" id="note-title">Catatan</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+          <div class="modal-body">
+            <p class="small text-muted" id="note-help"></p>
+            <label class="form-label" for="note">Catatan <span id="note-required" class="req">*</span></label>
+            <textarea class="form-control" id="note" name="note" rows="4" maxlength="500" aria-describedby="note-help"></textarea>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="note-submit">Simpan</button></div>
+        </form>
+      </div>
+    </div>
+    <script type="module" src="/src/client/pages/request.ts"></script>
+  </body>
+</html>
