@@ -47,5 +47,6 @@ cannot shrink to 1 px → wrapped in a hidden div); pill tabs inside a flex head
 320 px (logout moved into the sheet menu below 460 px); currency values wrapping; seed reported the current quarter as of its last day
 (now "as of today").
 
-## Live checks
-Recorded in `DEPLOYMENT.md` after publishing.
+## Live checks (https://rencanakita-demo.space.fast/, Spacefast MySQL)
+✔ **30 / 30** live checks: report return → fix → resubmit → verify on MySQL, concurrent verification 200/409, evidence upload and
+magic-byte refusal, unit scoping, role checks, public summary. Live pages rendered without errors. Details in `DEPLOYMENT.md`.
