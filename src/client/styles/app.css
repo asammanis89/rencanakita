@@ -445,3 +445,24 @@ a.stat:hover { border-color: var(--teal-line); color: var(--ink); }
   .brand img { width: 32px; height: 32px; }
   .brand .t2 { font-size: 1rem; }
 }
+
+/* Layout audit 2026-12-01: no clipped labels, no sideways page scroll. */
+/* Menu links never shrink: a link that does not fit moves into "Lainnya" instead of being cut. */
+:where(.pillbar, .site-nav, [data-overflow]) > a { flex-shrink: 0; }
+/* Keeps absolutely positioned helpers (visually-hidden header labels) inside the table's scroll area. */
+.table-responsive { position: relative; }
+
+/* "Lainnya" overflow menu (same rules as apps 01–04; the helper builds .overflow-toggle + .overflow-label). */
+.overflow-menu .overflow-toggle { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.overflow-menu-nav .overflow-toggle { background: transparent; border: 0; color: inherit; font: inherit; font-weight: 600; padding: 0.5rem 0.85rem; border-radius: 10px; cursor: pointer; }
+.overflow-menu-nav .overflow-toggle:hover, .overflow-menu-nav .overflow-toggle[aria-expanded='true'] { background: rgba(127, 127, 127, 0.16); }
+.overflow-menu .dropdown-menu { min-width: 12rem; padding: 0.35rem; border-radius: 12px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18); }
+.overflow-menu .dropdown-item { display: flex; align-items: center; gap: 0.55rem; border-radius: 8px; padding: 0.5rem 0.75rem; font-weight: 500; white-space: nowrap; }
+.overflow-menu .dropdown-item i { width: 1.1rem; text-align: center; }
+.overflow-menu .dropdown-item.active, .overflow-menu .dropdown-item:active { background: var(--bs-primary); color: #fff; }
+@media (max-width: 575.98px) { .overflow-menu-nav .overflow-label { display: none; } }
+.site-nav .overflow-menu-nav .overflow-toggle { color: var(--ink); font-weight: 700; font-size: 0.9rem; padding: 0.55rem 0.8rem; border-radius: 12px; }
+.site-nav .overflow-menu-nav .overflow-toggle:hover, .site-nav .overflow-menu-nav .overflow-toggle[aria-expanded='true'] { background: var(--raised); }
+.site-nav .overflow-menu-nav:has(.dropdown-item.active) .overflow-toggle { background: var(--teal); color: #fff; }
+/* The nav clips overflow, so draw the toggle's focus ring inside it. */
+.site-nav .overflow-menu-nav .overflow-toggle:focus-visible { outline-offset: -3px; }
