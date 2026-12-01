@@ -44,6 +44,7 @@ const PUBLIC_NAV = [
   { key: 'peta', label: 'Peta Kecamatan', href: '/#peta', icon: 'map' },
   { key: 'linimasa', label: 'Linimasa Triwulan', href: '/#linimasa', icon: 'calendar-range' },
   { key: 'lambang', label: 'Arti Lambang', href: '/#lambang', icon: 'shield' },
+  { key: 'tentang', label: 'Tentang', href: '/tentang.html', icon: 'info-circle' },
 ];
 
 export const homeFor = (_role: Role) => '/app/dashboard.html';
@@ -107,8 +108,8 @@ function wireSheet(id: string) {
   matchMedia('(min-width: 1100px)').addEventListener('change', (e) => e.matches && off.hide());
 }
 
-/** Public portal page (scroll story). Returns the signed-in user, if any. */
-export async function mountPublic(): Promise<{ user: CurrentUser | null; content: HTMLElement }> {
+/** Public portal page (scroll story). `activeKey` marks a PUBLIC_NAV item as the current page. Returns the signed-in user, if any. */
+export async function mountPublic(activeKey = ''): Promise<{ user: CurrentUser | null; content: HTMLElement }> {
   let user: CurrentUser | null = null;
   try {
     user = (await api<{ user: CurrentUser | null }>('/auth/session')).user;
@@ -120,14 +121,14 @@ export async function mountPublic(): Promise<{ user: CurrentUser | null; content
     ${demoBanner()}
     <div class="nav-wrap"><header class="nav-float">
       ${brand('/')}
-      <nav class="site-nav" aria-label="Menu utama">${PUBLIC_NAV.map((i) => html`<a href="${i.href}" data-section="${i.key}">${i.label}</a>`)}</nav>
+      <nav class="site-nav" aria-label="Menu utama">${PUBLIC_NAV.map((i) => html`<a href="${i.href}" data-section="${i.key}" class="${i.key === activeKey ? 'active' : ''}" ${i.key === activeKey ? raw('aria-current="page"') : ''}>${i.label}</a>`)}</nav>
       <div class="nav-end">
         <span class="year-pill">TA ${year}<br />simulasi</span>
         ${themeToggleButton()}
         ${user ? html`<a class="btn btn-primary btn-sm" href="/app/dashboard.html"><i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i>Ruang kerja</a>` : html`<a class="btn btn-primary btn-sm" href="/masuk.html"><i class="bi bi-box-arrow-in-right d-sm-none" aria-hidden="true"></i><span class="d-none d-sm-inline">Masuk petugas</span><span class="visually-hidden d-sm-none">Masuk petugas</span></a>`}
         <button type="button" class="btn btn-light btn-icon menu-btn" id="menu-btn" aria-controls="public-sheet" aria-expanded="false" aria-label="Buka menu"><i class="bi bi-list fs-5" aria-hidden="true"></i></button>
       </div></header></div>
-    ${sheet('public-sheet', 'RencanaKita · Kabupaten Contoh', html`${PUBLIC_NAV.map((i) => html`<a href="${i.href}"><i class="bi bi-${i.icon}" aria-hidden="true"></i>${i.label}</a>`)}<a href="/masuk.html"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Masuk petugas</a>`)}
+    ${sheet('public-sheet', 'RencanaKita · Kabupaten Contoh', html`${PUBLIC_NAV.map((i) => html`<a href="${i.href}" class="${i.key === activeKey ? 'active' : ''}" ${i.key === activeKey ? raw('aria-current="page"') : ''}><i class="bi bi-${i.icon}" aria-hidden="true"></i>${i.label}</a>`)}<a href="/masuk.html"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Masuk petugas</a>`)}
     <main id="main" tabindex="-1"></main>
     ${footer()}`,
   );
