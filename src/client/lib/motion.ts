@@ -151,17 +151,27 @@ export function startMotion(root: HTMLElement = document.body) {
   springs();
   splitHeadings(root);
   reveal(root);
+  // Animate what pages render later. ScrollTrigger.refresh() itself adds and removes a measuring <div> in <body>, so the observer
+  // is paused while this runs (otherwise refresh -> mutation -> refresh repeats every frame and keeps the page busy), and only new
+  // elements wake it up: count-up text, button ripples and "Lainnya" menu moves do not.
+  const OPTS = { childList: true, subtree: true } as const;
+  const OWN = '.ripple, .overflow-menu';
+  const wanted = (records: MutationRecord[]) =>
+    records.some((r) => [...r.addedNodes].some((n) => n instanceof Element && !n.closest(OWN)));
   let queued = false;
-  new MutationObserver(() => {
-    if (queued) return;
+  const observer = new MutationObserver((records) => {
+    if (queued || !wanted(records)) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
+      observer.disconnect();
       splitHeadings(root);
       reveal(root);
       ScrollTrigger.refresh();
+      observer.observe(root, OPTS);
     });
-  }).observe(root, { childList: true, subtree: true });
+  });
+  observer.observe(root, OPTS);
 }
 
 /** Re-orders a grid with GSAP Flip: `mutate` changes the DOM (filter/sort), the items glide to their new places. */

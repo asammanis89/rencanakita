@@ -1,4 +1,4 @@
-import { BarController, BarElement, CategoryScale, Chart, Legend, LinearScale, Tooltip } from 'chart.js';
+import type { Chart as ChartJs } from 'chart.js';
 import {
   ACTIVITY_STATUS_LABELS,
   MAX_UPLOAD_BYTES,
@@ -11,9 +11,19 @@ import {
 import { ApiError } from './api';
 import { formatBytes, html, raw } from './dom';
 
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
-Chart.defaults.font.family = "'Figtree', system-ui, sans-serif";
-Chart.defaults.font.size = 12;
+// chart.js (~60 KB gzip) is loaded only by pages that draw a chart, not by every page that uses this module.
+let Chart: typeof ChartJs | null = null;
+async function chartLib() {
+  if (!Chart) {
+    const m = await import('chart.js');
+    m.Chart.register(m.BarController, m.BarElement, m.CategoryScale, m.LinearScale, m.Tooltip, m.Legend);
+    m.Chart.defaults.font.family = "'Figtree', system-ui, sans-serif";
+    m.Chart.defaults.font.size = 12;
+    Chart = m.Chart;
+    syncChartTheme();
+  }
+  return Chart;
+}
 
 // ---------- Shapes (see docs/API_DOCUMENTATION.md) ----------
 
@@ -60,10 +70,12 @@ const palette = () => ({
 });
 
 function syncChartTheme() {
+  const C = Chart;
+  if (!C) return;
   const p = palette();
-  Chart.defaults.color = p.text;
-  Chart.defaults.borderColor = p.grid;
-  for (const chart of Object.values(Chart.instances)) {
+  C.defaults.color = p.text;
+  C.defaults.borderColor = p.grid;
+  for (const chart of Object.values(C.instances)) {
     chart.data.datasets.forEach((ds, i) => {
       const series = (ds as { _series?: number })._series ?? i;
       Object.assign(ds, { backgroundColor: series === 0 ? p.s1 : p.s2, borderColor: series === 0 ? p.s1 : p.s2 });
@@ -83,9 +95,10 @@ export interface Series { label: string; data: number[]; series?: 0 | 1 }
 
 export async function barChart(canvas: HTMLCanvasElement, labels: string[], series: Series[], opts: { horizontal?: boolean; legend?: boolean; money?: boolean } = {}) {
   await document.fonts.ready;
-  Chart.getChart(canvas)?.destroy();
+  const C = await chartLib();
+  C.getChart(canvas)?.destroy();
   const p = palette();
-  return new Chart(canvas, {
+  return new C(canvas, {
     type: 'bar',
     data: {
       labels,
