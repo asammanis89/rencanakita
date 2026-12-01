@@ -10,7 +10,7 @@
 Aplikasi web pemantauan program dan kegiatan pemerintah daerah: perangkat daerah melaporkan progres triwulan beserta bukti,
 Bappeda memverifikasi, dan dasbor, linimasa, serta rekap hanya memakai angka yang sudah diverifikasi.
 
-[**Coba demo langsung →**](https://rencanakita-demo.space.fast/) &nbsp;·&nbsp; [Panduan pengguna](docs/USER_GUIDE.md) &nbsp;·&nbsp; [Dokumentasi teknis](#dokumentasi)
+[**Coba demo langsung →**](https://rencanakita-demo.space.fast/) &nbsp;·&nbsp; [Tentang aplikasi](https://rencanakita-demo.space.fast/tentang.html) &nbsp;·&nbsp; [Panduan pengguna](docs/USER_GUIDE.md) &nbsp;·&nbsp; [Dokumentasi teknis](#dokumentasi)
 
 ![Demo live](https://img.shields.io/badge/demo-live-0F5C57?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-0F5C57?style=flat-square&logo=typescript&logoColor=white)
